@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Health Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F3EE;
+  --surface: #FDFAF6;
+  --ink: #1A1714;
+  --ink2: #4A4540;
+  --ink3: #8C847C;
+  --border: #DDD8D0;
+  --sage: #6B9E7A;
+  --sage-l: #C8DFD0;
+  --sage-pale: #EDF5F0;
+  --rust: #B85C38;
+  --rust-l: #E8C4B4;
+  --rust-pale: #FAF0EB;
+  --gold: #B8952A;
+  --gold-pale: #FBF5E6;
+  --blue: #4A7FA5;
+  --blue-pale: #EBF3F9;
+  --plum: #7B5EA7;
+  --plum-pale: #F2EEF9;
+  --shadow: 0 2px 16px rgba(26,23,20,0.07);
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 15px; }
+
+/* HEADER */
+.app-header { background: var(--ink); color: var(--surface); padding: 0 1.25rem; height: 54px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200; }
+.app-header h1 { font-family: 'Lora', serif; font-size: 1.1rem; }
+.hdr-btns { display: flex; gap: 0.5rem; }
+.hdr-btn { border: none; border-radius: 7px; padding: 0.32rem 0.75rem; font-size: 0.75rem; font-family: 'Outfit', sans-serif; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.hdr-btn-sync { background: var(--sage); color: white; }
+.hdr-btn-sync:hover { background: #5a8d69; }
+.hdr-btn-sync.syncing { background: var(--gold); }
+.hdr-btn-export { background: rgba(255,255,255,0.12); color: var(--surface); }
+.hdr-btn-export:hover { background: rgba(255,255,255,0.2); }
+
+/* NAV */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 0.75rem; position: sticky; top: 54px; z-index: 190; }
+.nav::-webkit-scrollbar { display: none; }
+.nav-tab { flex-shrink: 0; padding: 0.7rem 0.85rem; font-size: 0.78rem; font-weight: 500; border: none; background: none; color: var(--ink3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; white-space: nowrap; font-family: 'Outfit', sans-serif; }
+.nav-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+.nav-tab:hover:not(.active) { color: var(--ink2); }
+
+/* PANELS */
+.panel { display: none; padding: 1.1rem 1rem 6rem; max-width: 800px; margin: 0 auto; }
+.panel.active { display: block; animation: fadeUp 0.22s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* CARDS */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; margin-bottom: 0.9rem; box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.9rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
+.card-head h2 { font-family: 'Lora', serif; font-size: 0.92rem; font-weight: 600; }
+.badge { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+
+/* FORM */
+label.fl { display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink3); margin-bottom: 0.3rem; }
+input[type=text], input[type=number], input[type=date], input[type=time], input[type=email], textarea, select {
+  width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.5rem 0.65rem; font-family: 'Outfit', sans-serif; font-size: 0.85rem; color: var(--ink); outline: none; transition: border-color 0.15s;
+}
+input[type=text]:focus, input[type=number]:focus, input[type=date]:focus, input[type=time]:focus, textarea:focus, select:focus { border-color: var(--sage); }
+textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+.fg { margin-bottom: 0.7rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.7rem; }
+.row4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.5rem; }
+
+/* SLIDER */
+.sl-wrap { display: flex; align-items: center; gap: 0.55rem; }
+.sl-wrap input[type=range] { flex:1; height:5px; border-radius:4px; appearance:none; background:linear-gradient(to right,var(--sage-l),var(--rust-l)); border:none; padding:0; cursor:pointer; outline:none; }
+.sl-wrap input[type=range]::-webkit-slider-thumb { appearance:none; width:17px; height:17px; background:var(--ink); border-radius:50%; box-shadow:0 1px 5px rgba(0,0,0,0.22); transition:transform 0.15s; }
+.sl-wrap input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+.sl-val { font-family:'Lora',serif; font-size:1.15rem; min-width:36px; text-align:center; }
+
+/* PAIN PIPS */
+.pain-pips { display:flex; gap:4px; margin-top:0.45rem; }
+.pip { flex:1; height:9px; border-radius:5px; background:var(--border); cursor:pointer; transition:all 0.12s; }
+.pip.on-low { background:var(--sage); }
+.pip.on-mid { background:var(--gold); }
+.pip.on-high { background:var(--rust); }
+.pip.on-max { background:#8B1A1A; }
+
+/* SEV DOTS 1-10 */
+.sev-row { display:flex; gap:4px; flex-wrap:wrap; }
+.sd { width:24px; height:24px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:600; cursor:pointer; transition:all 0.12s; color:var(--ink3); background:var(--bg); }
+.sd.on { border-color:var(--rust); background:var(--rust); color:white; }
+
+/* MOOD CHIPS */
+.mood-grid { display:flex; flex-wrap:wrap; gap:0.4rem; }
+.mc { padding:0.3rem 0.75rem; border-radius:20px; border:1.5px solid var(--border); font-size:0.78rem; font-weight:500; cursor:pointer; transition:all 0.15s; background:var(--bg); color:var(--ink2); user-select:none; }
+.mc.on { border-color:var(--plum); background:var(--plum-pale); color:var(--plum); }
+
+/* RADIO GROUP */
+.rg { display:flex; gap:0.45rem; }
+.ro { flex:1; padding:0.42rem 0.3rem; border:1.5px solid var(--border); border-radius:8px; text-align:center; font-size:0.76rem; font-weight:500; cursor:pointer; transition:all 0.15s; background:var(--bg); color:var(--ink2); user-select:none; }
+.ro.on { border-color:var(--blue); background:var(--blue-pale); color:var(--blue); }
+
+/* FEEL ICONS */
+.feel-row { display:flex; gap:1rem; margin-top:0.4rem; }
+.fi { font-size:1.75rem; cursor:pointer; opacity:0.3; transition:all 0.15s; user-select:none; }
+.fi.on { opacity:1; transform:scale(1.2); }
+
+/* WATER */
+.water-row { display:flex; gap:7px; flex-wrap:wrap; margin-top:0.4rem; }
+.bottle-btn { background:none; border:none; cursor:pointer; padding:0; transition:transform 0.12s; }
+.bottle-btn:hover { transform:scale(1.1); }
+
+/* DYN ROWS */
+.dyn-rows { display:flex; flex-direction:column; gap:0.45rem; }
+.dr { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:0.6rem 0.7rem; }
+.dr input, .dr textarea, .dr select { background:white; border:1px solid var(--border); border-radius:6px; padding:0.28rem 0.45rem; font-size:0.82rem; }
+.dr input:focus, .dr textarea:focus { border-color:var(--sage); outline:none; }
+.del-btn { background:none; border:none; cursor:pointer; color:var(--border); font-size:0.95rem; transition:color 0.15s; padding:0.15rem 0.3rem; }
+.del-btn:hover { color:var(--rust); }
+.add-btn { display:flex; align-items:center; gap:0.35rem; border:1.5px dashed var(--border); border-radius:10px; padding:0.5rem 0.7rem; background:none; cursor:pointer; color:var(--ink3); font-size:0.78rem; font-family:'Outfit',sans-serif; width:100%; margin-top:0.4rem; transition:all 0.18s; }
+.add-btn:hover { border-color:var(--sage); color:var(--sage); background:var(--sage-pale); }
+
+/* VITALS TABLE */
+.vt { width:100%; border-collapse:collapse; font-size:0.82rem; }
+.vt th { background:var(--bg); padding:0.45rem 0.5rem; font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink3); border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+.vt td { padding:0.25rem 0.35rem; border-bottom:1px solid var(--border); }
+.vt td input { width:100%; border:1px solid var(--border); background:var(--bg); border-radius:6px; padding:0.28rem 0.4rem; font-size:0.83rem; font-family:'Outfit',sans-serif; color:var(--ink); outline:none; }
+.vt td input:focus { border-color:var(--sage); background:white; }
+
+/* BODY MAP */
+.bm-wrap { position:relative; display:inline-block; }
+.bm-wrap svg { width:115px; cursor:crosshair; }
+.pdot { position:absolute; width:11px; height:11px; background:var(--rust); border:2px solid white; border-radius:50%; transform:translate(-50%,-50%); cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.3); animation:pop 0.18s ease; }
+@keyframes pop { from{transform:translate(-50%,-50%) scale(0);}to{transform:translate(-50%,-50%) scale(1);} }
+
+/* TOD GRID */
+.tod { display:grid; grid-template-columns:68px repeat(4,1fr); gap:3px; font-size:0.76rem; }
+.tod-hdr { background:var(--bg); border-radius:6px; padding:0.3rem 0.15rem; text-align:center; font-size:0.65rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink3); }
+.tod-lbl { display:flex; align-items:center; font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink3); }
+.tod-cell { background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:0.3rem 0.25rem; text-align:center; }
+.tod-cell input[type=range] { width:100%; height:3px; border:none; padding:0; background:linear-gradient(to right,var(--sage-l),var(--rust-l)); border-radius:3px; appearance:none; cursor:pointer; outline:none; }
+.tod-cell input[type=range]::-webkit-slider-thumb { appearance:none; width:11px; height:11px; background:var(--ink); border-radius:50%; }
+.tod-num { font-size:0.88rem; font-weight:600; margin-top:1px; }
+
+/* MEDS */
+.med-category { margin-bottom:1rem; }
+.med-cat-label { font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink3); margin-bottom:0.5rem; display:flex; align-items:center; gap:0.5rem; }
+.med-cat-label::after { content:''; flex:1; height:1px; background:var(--border); }
+.med-item { display:grid; grid-template-columns:28px 1fr auto auto auto; align-items:center; gap:0.5rem; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:0.55rem 0.7rem; margin-bottom:0.4rem; transition:all 0.15s; }
+.med-item.taken { background:var(--sage-pale); border-color:var(--sage-l); }
+.med-check { width:22px; height:22px; border-radius:6px; border:2px solid var(--border); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; flex-shrink:0; }
+.med-check.checked { background:var(--sage); border-color:var(--sage); color:white; font-size:0.8rem; }
+.med-info { display:flex; flex-direction:column; }
+.med-name { font-size:0.85rem; font-weight:500; }
+.med-detail { font-size:0.72rem; color:var(--ink3); }
+.med-dose-tag { font-size:0.7rem; background:var(--gold-pale); color:var(--gold); padding:0.15rem 0.5rem; border-radius:12px; font-weight:500; white-space:nowrap; }
+.med-edit-btn, .med-del-btn { background:none; border:none; cursor:pointer; font-size:0.85rem; padding:0.15rem; color:var(--ink3); transition:color 0.15s; }
+.med-edit-btn:hover { color:var(--blue); }
+.med-del-btn:hover { color:var(--rust); }
+
+/* MED EDIT MODAL */
+.med-modal-bg { display:none; position:fixed; inset:0; background:rgba(26,23,20,0.5); z-index:600; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(4px); }
+.med-modal-bg.open { display:flex; }
+.med-modal { background:var(--surface); border-radius:16px; padding:1.5rem; max-width:460px; width:100%; animation:fadeUp 0.2s ease; }
+.med-modal h3 { font-family:'Lora',serif; font-size:1rem; margin-bottom:1rem; }
+
+/* APPOINTMENTS */
+.appt-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.15rem; margin-bottom:0.9rem; box-shadow:var(--shadow); position:relative; }
+.appt-card .appt-hdr { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.9rem; padding-bottom:0.7rem; border-bottom:1px solid var(--border); }
+.appt-card .appt-title { font-family:'Lora',serif; font-size:1rem; }
+.appt-card .appt-date { font-size:0.78rem; color:var(--ink3); margin-top:2px; }
+.appt-del { background:none; border:none; cursor:pointer; color:var(--ink3); font-size:0.9rem; padding:0.2rem; }
+.appt-del:hover { color:var(--rust); }
+.remember-items { display:flex; flex-direction:column; gap:0.35rem; }
+.rem-item { display:flex; align-items:center; gap:0.5rem; }
+.rem-cb { width:18px; height:18px; border:2px solid var(--border); border-radius:4px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s; }
+.rem-cb.checked { background:var(--sage); border-color:var(--sage); color:white; font-size:0.7rem; }
+.rem-item input { background:transparent; border:none; border-bottom:1px dashed var(--border); border-radius:0; padding:0.15rem 0.25rem; font-size:0.82rem; }
+.rem-item input:focus { outline:none; border-bottom-color:var(--sage); }
+.past-tag { font-size:0.68rem; background:var(--rust-pale); color:var(--rust); padding:0.15rem 0.5rem; border-radius:12px; font-weight:500; }
+.upcoming-tag { font-size:0.68rem; background:var(--sage-pale); color:var(--sage); padding:0.15rem 0.5rem; border-radius:12px; font-weight:500; }
+
+/* HISTORY / WEEKLY */
+.hist-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.15rem; margin-bottom:0.7rem; cursor:pointer; transition:all 0.2s; }
+.hist-card:hover { border-color:var(--sage); box-shadow:var(--shadow); }
+.hist-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; }
+.hist-date { font-family:'Lora',serif; font-size:0.92rem; }
+.pill { font-size:0.7rem; font-weight:600; padding:0.18rem 0.55rem; border-radius:20px; }
+.p-rust { background:var(--rust-pale); color:var(--rust); }
+.p-sage { background:var(--sage-pale); color:var(--sage); }
+.p-blue { background:var(--blue-pale); color:var(--blue); }
+.p-gold { background:var(--gold-pale); color:var(--gold); }
+.chips { display:flex; flex-wrap:wrap; gap:0.3rem; }
+.chip { font-size:0.68rem; padding:0.12rem 0.45rem; border:1px solid var(--border); border-radius:12px; color:var(--ink3); }
+
+.week-section { background:var(--gold-pale); border:1px solid #D4B060; border-radius:var(--radius); padding:1.15rem; margin-bottom:0.9rem; }
+.week-section h3 { font-family:'Lora',serif; font-size:0.95rem; margin-bottom:0.75rem; color:var(--gold); }
+.week-entry { background:white; border:1px solid #D4B060; border-radius:10px; padding:0.9rem; margin-bottom:0.7rem; }
+.week-entry .week-range { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gold); margin-bottom:0.5rem; }
+.week-entry textarea { background:var(--bg); border:1px solid var(--border); }
+.week-save-btn { background:var(--gold); color:white; border:none; border-radius:8px; padding:0.45rem 1rem; font-size:0.8rem; font-family:'Outfit',sans-serif; cursor:pointer; margin-top:0.5rem; }
+.week-save-btn:hover { background:#9a7d22; }
+
+/* DETAIL MODAL */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(26,23,20,0.55); z-index:500; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(4px); }
+.modal-bg.open { display:flex; }
+.modal { background:var(--surface); border-radius:18px; padding:1.4rem; max-width:620px; width:100%; max-height:88vh; overflow-y:auto; animation:fadeUp 0.2s ease; }
+.modal-hdr { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.1rem; }
+.modal-hdr h2 { font-family:'Lora',serif; font-size:1.05rem; }
+.modal-close { background:none; border:none; font-size:1.15rem; cursor:pointer; color:var(--ink3); padding:0.2rem; }
+
+/* TRENDS */
+.trend-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.15rem; margin-bottom:0.9rem; box-shadow:var(--shadow); }
+.trend-title { font-family:'Lora',serif; font-size:0.92rem; margin-bottom:0.9rem; }
+canvas { width:100% !important; border-radius:4px; }
+
+/* SAVE BAR */
+.save-bar { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border); padding:0.65rem 1.1rem; display:flex; gap:0.65rem; z-index:300; box-shadow:0 -3px 16px rgba(0,0,0,0.06); }
+.save-main { flex:1; background:var(--ink); color:var(--surface); border:none; border-radius:10px; padding:0.7rem; font-family:'Lora',serif; font-size:0.92rem; cursor:pointer; transition:all 0.2s; }
+.save-main:hover { background:var(--ink2); }
+.save-main.saved { background:var(--sage); }
+
+.divider { height:1px; background:var(--border); margin:0.9rem 0; }
+.sec-label { font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink3); margin-bottom:0.45rem; }
+.empty-state { text-align:center; padding:2.5rem 1rem; color:var(--ink3); }
+.empty-state .ei { font-size:2.2rem; opacity:0.35; margin-bottom:0.65rem; }
+
+@media(max-width:520px){
+  .row2,.row3,.row4{grid-template-columns:1fr 1fr;}
+  .tod{grid-template-columns:55px repeat(4,1fr);gap:2px;}
+  .med-item{grid-template-columns:24px 1fr auto auto;}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>My Health Journal</h1>
+  <div class="hdr-btns">
+    <button class="hdr-btn hdr-btn-sync" id="syncBtn" onclick="syncToSheets()">☁ Sync</button>
+    <button class="hdr-btn hdr-btn-export" onclick="exportCSV()">↓ CSV</button>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="showTab('pain',this)">🩹 Pain</button>
+  <button class="nav-tab" onclick="showTab('vitals',this)">❤️ Vitals</button>
+  <button class="nav-tab" onclick="showTab('food',this)">🍽 Food</button>
+  <button class="nav-tab" onclick="showTab('mood',this)">🌤 Mood</button>
+  <button class="nav-tab" onclick="showTab('activity',this)">🏃 Activity</button>
+  <button class="nav-tab" onclick="showTab('meds',this)">💊 Meds</button>
+  <button class="nav-tab" onclick="showTab('appts',this)">📅 Appointments</button>
+  <button class="nav-tab" onclick="showTab('history',this)">📖 History</button>
+  <button class="nav-tab" onclick="showTab('trends',this)">📈 Trends</button>
+</nav>
+
+<!-- ══════════════ PAIN ══════════════ -->
+<div id="panel-pain" class="panel active">
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--rust-pale)">🌡️</div><h2>Overall Pain Level Today</h2></div>
+    <div class="pain-pips" id="painPips"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+      <span style="font-size:0.7rem;color:var(--ink3)">None (0)</span>
+      <span id="painValDisplay" style="font-family:'Lora',serif;font-size:1.4rem">0</span>
+      <span style="font-size:0.7rem;color:var(--ink3)">Worst (10)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--rust-pale)">📍</div><h2>Pain & Symptom Tracker</h2></div>
+    <div style="display:flex;gap:1.25rem;align-items:flex-start;flex-wrap:wrap;">
+      <div>
+        <div class="sec-label">Body Map — tap to mark</div>
+        <div class="bm-wrap" id="bmWrap">
+          <svg viewBox="0 0 100 220" id="bodyMapSvg" onclick="addDot(event)">
+            <ellipse cx="50" cy="18" rx="13" ry="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <rect x="44" y="31" width="12" height="9" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M29 40 Q23 50 23 68 L23 108 Q23 113 29 113 L71 113 Q77 113 77 108 L77 68 Q77 50 71 40 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M29 42 Q17 53 15 78 Q13 93 17 103 Q20 110 23 106 L25 78 Q27 58 31 48 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <ellipse cx="16" cy="108" rx="6" ry="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M71 42 Q83 53 85 78 Q87 93 83 103 Q80 110 77 106 L75 78 Q73 58 69 48 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <ellipse cx="84" cy="108" rx="6" ry="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M29 113 Q28 128 35 133 Q50 137 65 133 Q72 128 71 113 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M35 133 Q30 153 30 183 Q30 198 36 198 L44 198 Q48 198 48 188 Q47 166 46 143 Q44 130 38 128 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <ellipse cx="37" cy="202" rx="9" ry="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M65 133 Q70 153 70 183 Q70 198 64 198 L56 198 Q52 198 52 188 Q53 166 54 143 Q56 130 62 128 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+            <ellipse cx="63" cy="202" rx="9" ry="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <button class="add-btn" style="width:115px;font-size:0.7rem;margin-top:0.3rem" onclick="clearDots()">✕ Clear map</button>
+      </div>
+      <div style="flex:1;min-width:210px;">
+        <div class="sec-label">Location · Symptom · Severity (1–10)</div>
+        <div class="dyn-rows" id="painRows"></div>
+        <button class="add-btn" onclick="addPainRow()">＋ Add location</button>
+        <div class="divider"></div>
+        <div class="sec-label">Episodes — Duration · Severity · Warning Signal</div>
+        <div class="dyn-rows" id="episodeRows"></div>
+        <button class="add-btn" onclick="addEpisodeRow()">＋ Add episode</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--blue-pale)">🕐</div><h2>Morning / Midday / Evening</h2></div>
+    <div class="tod" id="todGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ VITALS ══════════════ -->
+<div id="panel-vitals" class="panel">
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--rust-pale)">💓</div><h2>Vitals — BP · Pulse · O₂ · Temp</h2></div>
+    <div style="overflow-x:auto">
+      <table class="vt" id="vitalsTable">
+        <thead>
+          <tr>
+            <th>TIME</th><th>BP SYS</th><th>BP DIA</th><th>PULSE</th><th>O₂ %</th><th>TEMP °F</th>
+          </tr>
+        </thead>
+        <tbody id="vitalsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ FOOD ══════════════ -->
+<div id="panel-food" class="panel">
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--gold-pale)">🍽</div><h2>Meals — Note reactions or digestive issues</h2></div>
+    <div class="row2 fg">
+      <div><label class="fl">Breakfast</label><textarea id="meal-breakfast" placeholder="What did you eat? Any reactions?"></textarea></div>
+      <div><label class="fl">Lunch</label><textarea id="meal-lunch" placeholder="What did you eat? Any reactions?"></textarea></div>
+    </div>
+    <div class="row2">
+      <div><label class="fl">Dinner</label><textarea id="meal-dinner" placeholder="What did you eat? Any reactions?"></textarea></div>
+      <div><label class="fl">Snacks</label><textarea id="meal-snacks" placeholder="Snacks and any reactions?"></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--blue-pale)">⏱</div><h2>Food Intake Log — Time · Food · Triggers</h2></div>
+    <div class="dyn-rows" id="foodRows"></div>
+    <button class="add-btn" onclick="addFoodRow()">＋ Add food entry</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--blue-pale)">💧</div><h2>Water Intake</h2></div>
+    <div class="water-row" id="waterRow"></div>
+    <div style="font-size:0.78rem;color:var(--ink3);margin-top:0.45rem"><span id="waterCount">0</span> of 8 glasses</div>
+  </div>
+</div>
+
+<!-- ══════════════ MOOD ══════════════ -->
+<div id="panel-mood" class="panel">
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--plum-pale)">🌤</div><h2>Mood</h2></div>
+    <div class="mood-grid" id="moodChips"></div>
+    <div style="margin-top:0.9rem">
+      <label class="fl">Describe your mood in your own words</label>
+      <textarea id="moodCustom" placeholder="How would you describe how you're feeling right now?" style="min-height:60px"></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--gold-pale)">📝</div><h2>Today's Notes</h2></div>
+    <textarea id="todayNotes" placeholder="Anything notable — triggers, observations, how you're feeling overall…" style="min-height:110px"></textarea>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--sage-pale)">✨</div><h2>How I Feel About Today</h2></div>
+    <div class="feel-row" id="feelRow">
+      <span class="fi" data-val="good" onclick="pickFeel(this)">😊</span>
+      <span class="fi" data-val="neutral" onclick="pickFeel(this)">😐</span>
+      <span class="fi" data-val="bad" onclick="pickFeel(this)">😞</span>
+    </div>
+    <textarea id="feelNotes" placeholder="Write about today…" style="margin-top:0.75rem;min-height:65px"></textarea>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--sage-pale)">🌅</div><h2>Something to Make Tomorrow Better</h2></div>
+    <textarea id="tomorrowBetter" placeholder="One small thing…" style="min-height:65px"></textarea>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--gold-pale)">⚡</div><h2>Energy, Activity Level & Weather</h2></div>
+    <div class="row3">
+      <div>
+        <label class="fl">Energy Level</label>
+        <div class="rg" id="energyRg">
+          <div class="ro" onclick="pickRadio(this,'energyRg')">Low</div>
+          <div class="ro" onclick="pickRadio(this,'energyRg')">Med</div>
+          <div class="ro" onclick="pickRadio(this,'energyRg')">High</div>
+        </div>
+      </div>
+      <div>
+        <label class="fl">Activity Level</label>
+        <div class="rg" id="actLvlRg">
+          <div class="ro" onclick="pickRadio(this,'actLvlRg')">Low</div>
+          <div class="ro" onclick="pickRadio(this,'actLvlRg')">Med</div>
+          <div class="ro" onclick="pickRadio(this,'actLvlRg')">High</div>
+        </div>
+      </div>
+      <div><label class="fl">Weather</label><input type="text" id="weather" placeholder="Sunny, rainy, humid…"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ACTIVITY ══════════════ -->
+<div id="panel-activity" class="panel">
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--sage-pale)">🏃</div><h2>Exercise / Activity & Results</h2></div>
+    <div class="dyn-rows" id="activityRows"></div>
+    <button class="add-btn" onclick="addActivityRow()">＋ Add exercise / activity</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--blue-pale)">🌙</div><h2>Sleep</h2></div>
+    <div class="row2">
+      <div><label class="fl">Hours Slept</label><input type="number" id="sleepHours" min="0" max="24" step="0.5" value="7"></div>
+      <div>
+        <label class="fl">Quality (1–10)</label>
+        <div class="sl-wrap">
+          <input type="range" id="sleepQuality" min="1" max="10" value="5" oninput="document.getElementById('sleepQualVal').textContent=this.value">
+          <div class="sl-val" id="sleepQualVal">5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MEDS ══════════════ -->
+<div id="panel-meds" class="panel">
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--plum-pale)">💊</div><h2>Medications & Supplements</h2>
+      <button onclick="openMedModal()" style="margin-left:auto;background:var(--plum);color:white;border:none;border-radius:7px;padding:0.3rem 0.7rem;font-size:0.75rem;cursor:pointer;font-family:'Outfit',sans-serif">＋ Add</button>
+    </div>
+    <div id="medsListMorning" class="med-category"></div>
+    <div id="medsListEvening" class="med-category"></div>
+    <div id="medsListOther" class="med-category"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="badge" style="background:var(--rust-pale)">📋</div><h2>Today's Notes on Meds</h2></div>
+    <textarea id="medNotes" placeholder="Side effects noticed today, missed doses, new reactions…"></textarea>
+  </div>
+</div>
+
+<!-- ══════════════ APPOINTMENTS ══════════════ -->
+<div id="panel-appts" class="panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem">
+    <div style="font-family:'Lora',serif;font-size:1rem">Appointment Tracker</div>
+    <button onclick="addAppt()" style="background:var(--blue);color:white;border:none;border-radius:8px;padding:0.38rem 0.85rem;font-size:0.78rem;cursor:pointer;font-family:'Outfit',sans-serif">＋ New Appointment</button>
+  </div>
+  <div id="apptList"></div>
+</div>
+
+<!-- ══════════════ HISTORY ══════════════ -->
+<div id="panel-history" class="panel">
+  <div class="week-section" id="weekReflection"></div>
+  <div id="historyList"></div>
+</div>
+
+<!-- ══════════════ TRENDS ══════════════ -->
+<div id="panel-trends" class="panel">
+  <div class="trend-card"><div class="trend-title">Overall Pain — Last 14 Days</div><canvas id="chartPain" height="110"></canvas></div>
+  <div class="trend-card"><div class="trend-title">Morning Fatigue — Last 14 Days</div><canvas id="chartFatigue" height="110"></canvas></div>
+  <div class="trend-card"><div class="trend-title">Sleep Hours — Last 14 Days</div><canvas id="chartSleep" height="110"></canvas></div>
+  <div class="trend-card"><div class="trend-title">Water Intake — Last 14 Days</div><canvas id="chartWater" height="110"></canvas></div>
+</div>
+
+<!-- SAVE BAR -->
+<div class="save-bar">
+  <button class="save-main" id="saveBtn" onclick="saveEntry()">Save Today's Entry</button>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="detailModal" onclick="closeDetailModal(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:3px">Entry Detail</div><h2 id="modalTitle"></h2></div>
+      <button class="modal-close" onclick="document.getElementById('detailModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- MED ADD/EDIT MODAL -->
+<div class="med-modal-bg" id="medModal">
+  <div class="med-modal">
+    <h3 id="medModalTitle">Add Medication / Supplement</h3>
+    <input type="hidden" id="medEditId">
+    <div class="fg"><label class="fl">Name</label><input type="text" id="medName" placeholder="e.g. Ibuprofen, Vitamin D"></div>
+    <div class="row2 fg">
+      <div><label class="fl">Dosage</label><input type="text" id="medDosage" placeholder="e.g. 200mg"></div>
+      <div><label class="fl">Time</label><input type="time" id="medTime"></div>
+    </div>
+    <div class="fg">
+      <label class="fl">Category</label>
+      <div class="rg" id="medCatRg">
+        <div class="ro on" onclick="pickRadio(this,'medCatRg')">Morning</div>
+        <div class="ro" onclick="pickRadio(this,'medCatRg')">Evening</div>
+        <div class="ro" onclick="pickRadio(this,'medCatRg')">As Needed</div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Notes / Side Effects</label><input type="text" id="medNoteField" placeholder="Optional notes"></div>
+    <div style="display:flex;gap:0.6rem;margin-top:0.5rem">
+      <button onclick="saveMed()" style="flex:1;background:var(--plum);color:white;border:none;border-radius:8px;padding:0.55rem;font-size:0.85rem;cursor:pointer;font-family:'Outfit',sans-serif">Save</button>
+      <button onclick="closeMedModal()" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.55rem;font-size:0.85rem;cursor:pointer;font-family:'Outfit',sans-serif">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let entries    = JSON.parse(localStorage.getItem('hj3_entries')    || '[]');
+let medsList   = JSON.parse(localStorage.getItem('hj3_meds')       || '[]');
+let apptList   = JSON.parse(localStorage.getItem('hj3_appts')      || '[]');
+let weekNotes  = JSON.parse(localStorage.getItem('hj3_weeknotes')  || '{}');
+let bodyDots   = [];
+let overallPain = 0;
+let waterGlasses = 0;
+
+const MOODS    = ['Happy','Angry','Sad','Irritated','Hopeless','Hopeful','Energetic','Tired','Anxious','Extroverted','Introverted'];
+const TOD_ROWS = ['Morning','Midday','Evening'];
+const TOD_COLS = ['Pain','Fatigue','Anxiety','Mood'];
+const VIT_SLOTS = ['AM1','AM2','PM1','PM2'];
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+(function init(){
+  buildPainPips();
+  buildTodGrid();
+  buildVitalsRows();
+  buildWaterRow();
+  buildMoodChips();
+  addPainRow(); addEpisodeRow();
+  addFoodRow(); addActivityRow();
+  renderMedsList();
+  renderAppts();
+  loadTodayIfExists();
+})();
+
+// ═══════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════
+function showTab(name, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='history') renderHistory();
+  if(name==='trends')  renderTrends();
+}
+
+// ═══════════════════════════════════════════
+//  PAIN PIPS
+// ═══════════════════════════════════════════
+function buildPainPips(){
+  const wrap = document.getElementById('painPips');
+  wrap.innerHTML='';
+  for(let i=1;i<=10;i++){
+    const p=document.createElement('div');
+    p.className='pip'; p.dataset.v=i;
+    p.onclick=()=>setPain(i);
+    wrap.appendChild(p);
+  }
+}
+function setPain(v){
+  overallPain=v;
+  document.getElementById('painValDisplay').textContent=v;
+  document.querySelectorAll('.pip').forEach(p=>{
+    const pv=+p.dataset.v;
+    p.className='pip'+(pv<=v?(v<=3?' on-low':v<=6?' on-mid':v<=8?' on-high':' on-max'):'');
+  });
+}
+
+// ═══════════════════════════════════════════
+//  TOD GRID
+// ═══════════════════════════════════════════
+function buildTodGrid(){
+  const g=document.getElementById('todGrid');
+  g.innerHTML='<div></div>';
+  TOD_COLS.forEach(c=>{const d=document.createElement('div');d.className='tod-hdr';d.textContent=c;g.appendChild(d);});
+  TOD_ROWS.forEach(r=>{
+    const lbl=document.createElement('div'); lbl.className='tod-lbl'; lbl.textContent=r; g.appendChild(lbl);
+    TOD_COLS.forEach(c=>{
+      const cell=document.createElement('div'); cell.className='tod-cell';
+      const id=`tod_${r}_${c}`;
+      cell.innerHTML=`<input type="range" min="0" max="10" value="0" id="${id}" oninput="this.nextElementSibling.textContent=this.value"><div class="tod-num">0</div>`;
+      g.appendChild(cell);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════
+//  VITALS — fixed: all inputs are editable
+// ═══════════════════════════════════════════
+function buildVitalsRows(){
+  const tb=document.getElementById('vitalsTbody');
+  tb.innerHTML='';
+  VIT_SLOTS.forEach(s=>{
+    const label = s.startsWith('AM') ? s.replace('AM','AM ') : s.replace('PM','PM ');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input type="time" id="vt_time_${s}" placeholder="--:--"></td>
+      <td><input type="number" id="vt_sys_${s}"   placeholder="120" min="0" max="300"></td>
+      <td><input type="number" id="vt_dia_${s}"   placeholder="80"  min="0" max="200"></td>
+      <td><input type="number" id="vt_pulse_${s}" placeholder="72"  min="0" max="300"></td>
+      <td><input type="number" id="vt_o2_${s}"    placeholder="98"  min="0" max="100"></td>
+      <td><input type="number" id="vt_temp_${s}"  placeholder="98.6" step="0.1" min="90" max="115"></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  WATER
+// ═══════════════════════════════════════════
+function buildWaterRow(){
+  const wrap=document.getElementById('waterRow'); wrap.innerHTML='';
+  for(let i=1;i<=8;i++){
+    const btn=document.createElement('button');
+    btn.className='bottle-btn'; btn.dataset.i=i; btn.onclick=()=>toggleWater(i);
+    btn.innerHTML=`<svg width="34" height="46" viewBox="0 0 40 58" xmlns="http://www.w3.org/2000/svg">
+      <rect x="13" y="2" width="14" height="7" rx="3" fill="none" stroke="#8C847C" stroke-width="2"/>
+      <path d="M8 13 Q6 17 6 23 L6 48 Q6 54 12 54 L28 54 Q34 54 34 48 L34 23 Q34 17 32 13 Z" fill="none" stroke="#8C847C" stroke-width="2"/>
+      <path id="wf${i}" d="M8 35 L8 48 Q8 52 12 52 L28 52 Q32 52 32 48 L32 35 Z" fill="var(--border)"/>
+    </svg>`;
+    wrap.appendChild(btn);
+  }
+}
+function toggleWater(i){
+  waterGlasses=(waterGlasses===i)?i-1:i;
+  for(let j=1;j<=8;j++){const f=document.getElementById('wf'+j);if(f)f.style.fill=j<=waterGlasses?'var(--blue)':'var(--border)';}
+  document.getElementById('waterCount').textContent=waterGlasses;
+}
+
+// ═══════════════════════════════════════════
+//  MOOD CHIPS
+// ═══════════════════════════════════════════
+function buildMoodChips(){
+  const wrap=document.getElementById('moodChips'); wrap.innerHTML='';
+  MOODS.forEach(m=>{
+    const c=document.createElement('div'); c.className='mc'; c.textContent=m; c.dataset.v=m;
+    c.onclick=()=>c.classList.toggle('on');
+    wrap.appendChild(c);
+  });
+}
+function getSelectedMoods(){return[...document.querySelectorAll('.mc.on')].map(c=>c.dataset.v);}
+
+// ═══════════════════════════════════════════
+//  RADIO / FEEL
+// ═══════════════════════════════════════════
+function pickRadio(el,gid){document.querySelectorAll(`#${gid} .ro`).forEach(o=>o.classList.remove('on'));el.classList.add('on');}
+function getRadio(gid){const s=document.querySelector(`#${gid} .ro.on`);return s?s.textContent:'';}
+function pickFeel(el){document.querySelectorAll('.fi').forEach(f=>f.classList.remove('on'));el.classList.add('on');}
+function getFeel(){const s=document.querySelector('.fi.on');return s?s.dataset.val:'';}
+
+// ═══════════════════════════════════════════
+//  BODY MAP
+// ═══════════════════════════════════════════
+function addDot(e){
+  const svg=document.getElementById('bodyMapSvg');
+  const r=svg.getBoundingClientRect();
+  const x=((e.clientX-r.left)/r.width*100).toFixed(1);
+  const y=((e.clientY-r.top)/r.height*100).toFixed(1);
+  bodyDots.push({x,y}); renderDots();
+}
+function renderDots(){
+  document.querySelectorAll('.pdot').forEach(d=>d.remove());
+  bodyDots.forEach((dot,i)=>{
+    const el=document.createElement('div'); el.className='pdot';
+    el.style.left=dot.x+'%'; el.style.top=dot.y+'%'; el.title='Click to remove';
+    el.onclick=(e)=>{e.stopPropagation();bodyDots.splice(i,1);renderDots();};
+    document.getElementById('bmWrap').appendChild(el);
+  });
+}
+function clearDots(){bodyDots=[];renderDots();}
+
+// ═══════════════════════════════════════════
+//  SEVERITY DOTS 1–10
+// ═══════════════════════════════════════════
+function makeSevDots(val=0){
+  return Array.from({length:10},(_,i)=>`<div class="sd${i<val?' on':''}" onclick="toggleSev(this,${i+1})">${i+1}</div>`).join('');
+}
+function toggleSev(el,n){el.closest('.sev-row').querySelectorAll('.sd').forEach((d,i)=>d.classList.toggle('on',i<n));}
+function getSev(container){let v=0;container.querySelectorAll('.sd').forEach((d,i)=>{if(d.classList.contains('on'))v=i+1;});return v;}
+
+// ═══════════════════════════════════════════
+//  PAIN ROWS
+// ═══════════════════════════════════════════
+function addPainRow(loc='',sym='',sev=0,circ='',treat=''){
+  const wrap=document.getElementById('painRows');
+  const d=document.createElement('div'); d.className='dr';
+  d.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.4rem">
+      <input type="text" placeholder="Location (e.g. Left knee)" value="${loc}">
+      <input type="text" placeholder="Symptom / type" value="${sym}">
+    </div>
+    <div style="margin-bottom:0.4rem">
+      <div style="font-size:0.68rem;color:var(--ink3);margin-bottom:3px">Severity (1–10)</div>
+      <div class="sev-row">${makeSevDots(sev)}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 26px;gap:0.4rem;align-items:center">
+      <input type="text" placeholder="Circumstances / triggers" value="${circ}">
+      <input type="text" placeholder="Treatment tried" value="${treat}">
+      <button class="del-btn" onclick="this.closest('.dr').remove()">✕</button>
+    </div>`;
+  wrap.appendChild(d);
+}
+
+function addEpisodeRow(sym='',dur='',sev=0,warn=''){
+  const wrap=document.getElementById('episodeRows');
+  const d=document.createElement('div'); d.className='dr';
+  d.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 80px 1fr 26px;gap:0.4rem;align-items:center;margin-bottom:0.4rem">
+      <input type="text" placeholder="Symptom / episode" value="${sym}">
+      <input type="text" placeholder="Duration" value="${dur}">
+      <input type="text" placeholder="Warning signal" value="${warn}">
+      <button class="del-btn" onclick="this.closest('.dr').remove()">✕</button>
+    </div>
+    <div style="font-size:0.68rem;color:var(--ink3);margin-bottom:3px">Severity (1–10)</div>
+    <div class="sev-row">${makeSevDots(sev)}</div>`;
+  wrap.appendChild(d);
+}
+
+function addFoodRow(time='',food='',trigger=''){
+  const wrap=document.getElementById('foodRows');
+  const d=document.createElement('div'); d.className='dr';
+  d.style.display='grid'; d.style.gridTemplateColumns='90px 1fr 1fr 26px'; d.style.gap='0.4rem'; d.style.alignItems='center';
+  d.innerHTML=`<input type="time" value="${time}"><input type="text" placeholder="Food eaten" value="${food}"><input type="text" placeholder="Triggers/reactions" value="${trigger}"><button class="del-btn" onclick="this.closest('.dr').remove()">✕</button>`;
+  wrap.appendChild(d);
+}
+
+function addActivityRow(act='',result=''){
+  const wrap=document.getElementById('activityRows');
+  const d=document.createElement('div'); d.className='dr';
+  d.style.display='grid'; d.style.gridTemplateColumns='1fr 1fr 26px'; d.style.gap='0.4rem'; d.style.alignItems='center';
+  d.innerHTML=`<input type="text" placeholder="Exercise / Activity" value="${act}"><input type="text" placeholder="Result / how it felt" value="${result}"><button class="del-btn" onclick="this.closest('.dr').remove()">✕</button>`;
+  wrap.appendChild(d);
+}
+
+// ═══════════════════════════════════════════
+//  MEDS LIST
+// ═══════════════════════════════════════════
+function renderMedsList(){
+  const cats={Morning:[],Evening:[],['As Needed']:[]};
+  medsList.forEach(m=>{ if(!cats[m.category]) cats[m.category]=[]; cats[m.category].push(m); });
+  ['Morning','Evening','As Needed'].forEach(cat=>{
+    const id='medsList'+(cat==='As Needed'?'Other':cat);
+    const wrap=document.getElementById(id); if(!wrap) return;
+    if(cats[cat].length===0){wrap.innerHTML='';return;}
+    wrap.innerHTML=`<div class="med-cat-label">${cat==='Morning'?'🌅':cat==='Evening'?'🌙':'⚡'} ${cat}</div>`;
+    cats[cat].forEach(m=>{
+      const div=document.createElement('div');
+      div.className='med-item'+(m.taken?' taken':'');
+      div.innerHTML=`
+        <div class="med-check${m.taken?' checked':''}" onclick="toggleMedTaken('${m.id}')">${m.taken?'✓':''}</div>
+        <div class="med-info">
+          <div class="med-name">${m.name}</div>
+          <div class="med-detail">${m.dosage||''}${m.time?' · '+m.time:''}${m.notes?' · '+m.notes:''}</div>
+        </div>
+        <span class="med-dose-tag">${m.category}</span>
+        <button class="med-edit-btn" onclick="openMedModal('${m.id}')">✏️</button>
+        <button class="med-del-btn" onclick="deleteMed('${m.id}')">✕</button>`;
+      wrap.appendChild(div);
+    });
+  });
+  // Add section if all empty
+  const hasAny=medsList.length>0;
+  if(!hasAny){
+    document.getElementById('medsListMorning').innerHTML=`<div style="font-size:0.82rem;color:var(--ink3);text-align:center;padding:1rem">No medications added yet. Click <strong>＋ Add</strong> to get started.</div>`;
+    document.getElementById('medsListEvening').innerHTML='';
+    document.getElementById('medsListOther').innerHTML='';
+  }
+}
+
+function toggleMedTaken(id){
+  const m=medsList.find(x=>x.id===id); if(!m) return;
+  m.taken=!m.taken;
+  saveMedsList(); renderMedsList();
+}
+
+function deleteMed(id){
+  if(!confirm('Remove this medication?')) return;
+  medsList=medsList.filter(m=>m.id!==id);
+  saveMedsList(); renderMedsList();
+}
+
+function saveMedsList(){localStorage.setItem('hj3_meds',JSON.stringify(medsList));}
+
+function openMedModal(editId){
+  const modal=document.getElementById('medModal');
+  if(editId){
+    const m=medsList.find(x=>x.id===editId); if(!m) return;
+    document.getElementById('medModalTitle').textContent='Edit Medication';
+    document.getElementById('medEditId').value=editId;
+    document.getElementById('medName').value=m.name||'';
+    document.getElementById('medDosage').value=m.dosage||'';
+    document.getElementById('medTime').value=m.time||'';
+    document.getElementById('medNoteField').value=m.notes||'';
+    document.querySelectorAll('#medCatRg .ro').forEach(o=>{o.classList.toggle('on',o.textContent===m.category);});
+  } else {
+    document.getElementById('medModalTitle').textContent='Add Medication / Supplement';
+    document.getElementById('medEditId').value='';
+    document.getElementById('medName').value='';
+    document.getElementById('medDosage').value='';
+    document.getElementById('medTime').value='';
+    document.getElementById('medNoteField').value='';
+    document.querySelectorAll('#medCatRg .ro').forEach((o,i)=>o.classList.toggle('on',i===0));
+  }
+  modal.classList.add('open');
+}
+
+function closeMedModal(){document.getElementById('medModal').classList.remove('open');}
+
+function saveMed(){
+  const name=document.getElementById('medName').value.trim();
+  if(!name){alert('Please enter a medication name.');return;}
+  const editId=document.getElementById('medEditId').value;
+  const data={
+    id: editId || Date.now().toString(),
+    name, dosage:document.getElementById('medDosage').value,
+    time:document.getElementById('medTime').value,
+    category:getRadio('medCatRg')||'Morning',
+    notes:document.getElementById('medNoteField').value,
+    taken: editId ? (medsList.find(m=>m.id===editId)?.taken||false) : false,
+  };
+  if(editId){ const i=medsList.findIndex(m=>m.id===editId); if(i>=0) medsList[i]=data; }
+  else medsList.push(data);
+  saveMedsList(); renderMedsList(); closeMedModal();
+}
+
+// ═══════════════════════════════════════════
+//  APPOINTMENTS
+// ═══════════════════════════════════════════
+function addAppt(){
+  const id=Date.now().toString();
+  const appt={id,doctor:'',date:'',time:'',location:'',treat:'',rememberItems:['','','','',''],askTell:'',theySaid:''};
+  apptList.unshift(appt);
+  saveAppts(); renderAppts();
+}
+
+function saveAppts(){localStorage.setItem('hj3_appts',JSON.stringify(apptList));}
+
+function renderAppts(){
+  const wrap=document.getElementById('apptList');
+  if(!apptList.length){
+    wrap.innerHTML=`<div class="empty-state"><div class="ei">📅</div><div>No appointments yet. Click <strong>＋ New Appointment</strong> to add one.</div></div>`;
+    return;
+  }
+  wrap.innerHTML='';
+  apptList.forEach((appt,idx)=>{
+    const isPast=appt.date&&new Date(appt.date)<new Date();
+    const card=document.createElement('div'); card.className='appt-card';
+    const remItems=Array.isArray(appt.rememberItems)?appt.rememberItems:['','','','',''];
+    while(remItems.length<5) remItems.push('');
+    card.innerHTML=`
+      <div class="appt-hdr">
+        <div>
+          <div class="appt-title">${appt.doctor||'New Appointment'}</div>
+          <div class="appt-date">${appt.date||'Date not set'}${appt.time?' · '+appt.time:''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          ${appt.date?`<span class="${isPast?'past-tag':'upcoming-tag'}">${isPast?'Past':'Upcoming'}</span>`:''}
+          <button class="appt-del" onclick="deleteAppt('${appt.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="row2 fg">
+        <div><label class="fl">Appointment With</label><input type="text" value="${appt.doctor||''}" placeholder="Doctor / Specialist" onchange="updateAppt('${appt.id}','doctor',this.value)"></div>
+        <div><label class="fl">Date</label><input type="date" value="${appt.date||''}" onchange="updateAppt('${appt.id}','date',this.value)"></div>
+      </div>
+      <div class="row3 fg">
+        <div><label class="fl">Time</label><input type="time" value="${appt.time||''}" onchange="updateAppt('${appt.id}','time',this.value)"></div>
+        <div style="grid-column:span 2"><label class="fl">Location / Address</label><input type="text" value="${appt.location||''}" placeholder="Clinic name, address…" onchange="updateAppt('${appt.id}','location',this.value)"></div>
+      </div>
+      <div class="fg"><label class="fl">My Treat After Will Be 🎁</label><input type="text" value="${appt.treat||''}" placeholder="Something to look forward to…" onchange="updateAppt('${appt.id}','treat',this.value)"></div>
+      <div class="row2 fg" style="align-items:flex-start">
+        <div>
+          <label class="fl">Remember ✓</label>
+          <div class="remember-items" id="remItems_${appt.id}">
+            ${remItems.map((item,i)=>`
+              <div class="rem-item">
+                <div class="rem-cb${item&&appt.remChecked?.[i]?' checked':''}" onclick="toggleRemCb('${appt.id}',${i},this)">${item&&appt.remChecked?.[i]?'✓':''}</div>
+                <input type="text" value="${item}" placeholder="Item ${i+1}" onchange="updateRemItem('${appt.id}',${i},this.value)">
+              </div>`).join('')}
+          </div>
+        </div>
+        <div><label class="fl">Remember to Ask / Tell Them About</label><textarea placeholder="Questions and things to discuss…" onchange="updateAppt('${appt.id}','askTell',this.value)">${appt.askTell||''}</textarea></div>
+      </div>
+      <div class="fg"><label class="fl">They Said 📝</label><textarea placeholder="Notes from the appointment…" onchange="updateAppt('${appt.id}','theySaid',this.value)">${appt.theySaid||''}</textarea></div>`;
+    wrap.appendChild(card);
+  });
+}
+
+function updateAppt(id,field,val){
+  const a=apptList.find(x=>x.id===id); if(!a) return;
+  a[field]=val; saveAppts();
+  if(field==='doctor'||field==='date') renderAppts();
+}
+
+function updateRemItem(id,i,val){
+  const a=apptList.find(x=>x.id===id); if(!a) return;
+  if(!Array.isArray(a.rememberItems)) a.rememberItems=['','','','',''];
+  a.rememberItems[i]=val; saveAppts();
+}
+
+function toggleRemCb(id,i,el){
+  const a=apptList.find(x=>x.id===id); if(!a) return;
+  if(!a.remChecked) a.remChecked={};
+  a.remChecked[i]=!a.remChecked[i];
+  el.classList.toggle('checked',a.remChecked[i]);
+  el.textContent=a.remChecked[i]?'✓':'';
+  saveAppts();
+}
+
+function deleteAppt(id){
+  if(!confirm('Delete this appointment?')) return;
+  apptList=apptList.filter(a=>a.id!==id);
+  saveAppts(); renderAppts();
+}
+
+// ═══════════════════════════════════════════
+//  COLLECT ENTRY
+// ═══════════════════════════════════════════
+function collectEntry(){
+  const todData={};
+  TOD_ROWS.forEach(r=>{todData[r]={};TOD_COLS.forEach(c=>{todData[r][c]=document.getElementById(`tod_${r}_${c}`)?.value||'0';});});
+
+  const vitals=VIT_SLOTS.map(s=>({
+    time:  document.getElementById(`vt_time_${s}`)?.value||'',
+    sys:   document.getElementById(`vt_sys_${s}`)?.value||'',
+    dia:   document.getElementById(`vt_dia_${s}`)?.value||'',
+    pulse: document.getElementById(`vt_pulse_${s}`)?.value||'',
+    o2:    document.getElementById(`vt_o2_${s}`)?.value||'',
+    temp:  document.getElementById(`vt_temp_${s}`)?.value||'',
+  })).filter(r=>r.sys||r.pulse||r.o2||r.temp);
+
+  const painLocations=[...document.querySelectorAll('#painRows .dr')].map(row=>{
+    const inputs=row.querySelectorAll('input[type=text]');
+    return{location:inputs[0]?.value,symptom:inputs[1]?.value,severity:getSev(row),circumstances:inputs[2]?.value,treatment:inputs[3]?.value};
+  }).filter(r=>r.location||r.symptom);
+
+  const episodes=[...document.querySelectorAll('#episodeRows .dr')].map(row=>{
+    const inputs=row.querySelectorAll('input[type=text]');
+    return{symptom:inputs[0]?.value,duration:inputs[1]?.value,warning:inputs[2]?.value,severity:getSev(row)};
+  }).filter(r=>r.symptom);
+
+  const foodLog=[...document.querySelectorAll('#foodRows .dr')].map(row=>{
+    const inputs=row.querySelectorAll('input');
+    return{time:inputs[0]?.value,food:inputs[1]?.value,trigger:inputs[2]?.value};
+  }).filter(r=>r.food);
+
+  const activities=[...document.querySelectorAll('#activityRows .dr')].map(row=>{
+    const inputs=row.querySelectorAll('input');
+    return{activity:inputs[0]?.value,result:inputs[1]?.value};
+  }).filter(r=>r.activity);
+
+  return{
+    date: new Date().toISOString().split('T')[0],
+    overallPain, bodyDots:[...bodyDots], tod:todData, vitals,
+    meals:{
+      breakfast:document.getElementById('meal-breakfast')?.value||'',
+      lunch:document.getElementById('meal-lunch')?.value||'',
+      dinner:document.getElementById('meal-dinner')?.value||'',
+      snacks:document.getElementById('meal-snacks')?.value||'',
+    },
+    foodLog, water:waterGlasses,
+    moods:getSelectedMoods(),
+    moodCustom:document.getElementById('moodCustom')?.value||'',
+    notes:document.getElementById('todayNotes')?.value||'',
+    feel:getFeel(),
+    feelNotes:document.getElementById('feelNotes')?.value||'',
+    tomorrowBetter:document.getElementById('tomorrowBetter')?.value||'',
+    energy:getRadio('energyRg'),
+    activityLevel:getRadio('actLvlRg'),
+    weather:document.getElementById('weather')?.value||'',
+    painLocations, episodes, activities,
+    medNotes:document.getElementById('medNotes')?.value||'',
+    sleep:{hours:document.getElementById('sleepHours')?.value||'',quality:document.getElementById('sleepQuality')?.value||''},
+    medsTaken:medsList.filter(m=>m.taken).map(m=>m.name),
+  };
+}
+
+// ═══════════════════════════════════════════
+//  SAVE ENTRY
+// ═══════════════════════════════════════════
+function saveEntry(){
+  const entry=collectEntry();
+  const idx=entries.findIndex(e=>e.date===entry.date);
+  if(idx>=0) entries[idx]=entry; else entries.unshift(entry);
+  localStorage.setItem('hj3_entries',JSON.stringify(entries));
+  const btn=document.getElementById('saveBtn');
+  btn.textContent='✓ Saved!'; btn.classList.add('saved');
+  setTimeout(()=>{btn.textContent="Save Today's Entry";btn.classList.remove('saved');},2200);
+}
+
+// ═══════════════════════════════════════════
+//  LOAD TODAY
+// ═══════════════════════════════════════════
+function loadTodayIfExists(){
+  const today=new Date().toISOString().split('T')[0];
+  const e=entries.find(x=>x.date===today); if(!e) return;
+  setPain(+e.overallPain||0);
+  bodyDots=e.bodyDots||[]; renderDots();
+  waterGlasses=e.water||0;
+  for(let i=1;i<=8;i++){const f=document.getElementById('wf'+i);if(f)f.style.fill=i<=waterGlasses?'var(--blue)':'var(--border)';}
+  document.getElementById('waterCount').textContent=waterGlasses;
+  if(e.tod) TOD_ROWS.forEach(r=>TOD_COLS.forEach(c=>{const el=document.getElementById(`tod_${r}_${c}`);if(el){el.value=e.tod[r]?.[c]||0;el.nextElementSibling.textContent=el.value;}}));
+  if(e.meals){['breakfast','lunch','dinner','snacks'].forEach(m=>{const el=document.getElementById('meal-'+m);if(el)el.value=e.meals[m]||'';});}
+  document.getElementById('todayNotes').value=e.notes||'';
+  document.getElementById('moodCustom').value=e.moodCustom||'';
+  document.getElementById('feelNotes').value=e.feelNotes||'';
+  document.getElementById('tomorrowBetter').value=e.tomorrowBetter||'';
+  document.getElementById('weather').value=e.weather||'';
+  document.getElementById('sleepHours').value=e.sleep?.hours||7;
+  document.getElementById('sleepQuality').value=e.sleep?.quality||5;
+  document.getElementById('sleepQualVal').textContent=e.sleep?.quality||5;
+  document.getElementById('medNotes').value=e.medNotes||'';
+  if(e.moods) e.moods.forEach(m=>{const c=document.querySelector(`.mc[data-v="${m}"]`);if(c)c.classList.add('on');});
+  if(e.feel){const fi=document.querySelector(`.fi[data-val="${e.feel}"]`);if(fi)fi.classList.add('on');}
+  const setR=(gid,val)=>document.querySelectorAll(`#${gid} .ro`).forEach(o=>o.classList.toggle('on',o.textContent===val));
+  setR('energyRg',e.energy); setR('actLvlRg',e.activityLevel);
+}
+
+// ═══════════════════════════════════════════
+//  HISTORY + WEEKLY REFLECTION
+// ═══════════════════════════════════════════
+function getWeekKey(dateStr){
+  const d=new Date(dateStr+'T12:00:00');
+  const day=d.getDay(); const diff=d.getDate()-day+(day===0?-6:1);
+  const mon=new Date(d.setDate(diff));
+  return mon.toISOString().split('T')[0];
+}
+
+function getWeekLabel(weekKey){
+  const start=new Date(weekKey+'T12:00:00');
+  const end=new Date(start); end.setDate(end.getDate()+6);
+  const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return`${fmt(start)} – ${fmt(end)}`;
+}
+
+function renderHistory(){
+  // Weekly reflection
+  const today=new Date().toISOString().split('T')[0];
+  const weekKey=getWeekKey(today);
+  const wn=weekNotes[weekKey]||{achievements:'',challenges:'',reflection:''};
+  const weekWrap=document.getElementById('weekReflection');
+  weekWrap.innerHTML=`
+    <h3>📓 Week of ${getWeekLabel(weekKey)} — Reflection</h3>
+    <div class="week-entry">
+      <div class="week-range">This week's entries: ${entries.filter(e=>getWeekKey(e.date)===weekKey).length} days logged</div>
+      <div class="fg"><label class="fl">🏆 Achievements this week</label>
+        <textarea id="wk_achievements" placeholder="What went well? Any wins, big or small…" style="min-height:65px">${wn.achievements||''}</textarea></div>
+      <div class="fg"><label class="fl">💪 Challenges this week</label>
+        <textarea id="wk_challenges" placeholder="What was hard? What would you do differently…" style="min-height:65px">${wn.challenges||''}</textarea></div>
+      <div class="fg"><label class="fl">💭 Overall reflection</label>
+        <textarea id="wk_reflection" placeholder="General thoughts about this week's health…" style="min-height:65px">${wn.reflection||''}</textarea></div>
+      <button class="week-save-btn" onclick="saveWeekNote('${weekKey}')">Save Reflection</button>
+    </div>`;
+
+  // Daily entries
+  const list=document.getElementById('historyList');
+  if(!entries.length){list.innerHTML=`<div class="empty-state"><div class="ei">📖</div><div>No entries yet.</div></div>`;return;}
+  list.innerHTML=entries.map((e,i)=>{
+    const d=new Date(e.date+'T12:00:00');
+    const dateStr=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    const chips=[e.moods?.join(', '),e.energy?`Energy: ${e.energy}`:'',e.sleep?.hours?`Sleep: ${e.sleep.hours}h`:'',e.water?`Water: ${e.water}/8`:''].filter(Boolean).map(t=>`<span class="chip">${t}</span>`).join('');
+    return`<div class="hist-card" onclick="openDetail(${i})">
+      <div class="hist-top">
+        <div class="hist-date">${dateStr}</div>
+        <div style="display:flex;gap:0.4rem;align-items:center">
+          <span class="pill p-rust">Pain ${e.overallPain}/10</span>
+          <button class="del-btn" onclick="event.stopPropagation();deleteEntry(${i})" title="Delete" style="font-size:0.85rem">🗑</button>
+        </div>
+      </div>
+      <div class="chips">${chips}</div>
+      ${e.notes?`<div style="font-size:0.76rem;color:var(--ink3);margin-top:0.4rem;font-style:italic">"${e.notes.substring(0,90)}${e.notes.length>90?'…':''}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function saveWeekNote(weekKey){
+  if(!weekNotes[weekKey]) weekNotes[weekKey]={};
+  weekNotes[weekKey].achievements=document.getElementById('wk_achievements')?.value||'';
+  weekNotes[weekKey].challenges=document.getElementById('wk_challenges')?.value||'';
+  weekNotes[weekKey].reflection=document.getElementById('wk_reflection')?.value||'';
+  localStorage.setItem('hj3_weeknotes',JSON.stringify(weekNotes));
+  const btn=event.currentTarget; btn.textContent='✓ Saved!';
+  setTimeout(()=>{btn.textContent='Save Reflection';},1800);
+}
+
+function deleteEntry(i){
+  if(!confirm('Delete this entry?')) return;
+  entries.splice(i,1); localStorage.setItem('hj3_entries',JSON.stringify(entries)); renderHistory();
+}
+
+// ═══════════════════════════════════════════
+//  DETAIL MODAL
+// ═══════════════════════════════════════════
+function openDetail(i){
+  const e=entries[i];
+  const d=new Date(e.date+'T12:00:00');
+  document.getElementById('modalTitle').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const sec=(title,html)=>html?`<div style="margin-bottom:0.9rem"><div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:0.35rem">${title}</div>${html}</div>`:'';
+  const kv=(k,v)=>v?`<div style="display:flex;justify-content:space-between;background:var(--bg);border-radius:6px;padding:0.35rem 0.6rem;margin-bottom:0.3rem;font-size:0.83rem"><span style="color:var(--ink3)">${k}</span><span style="font-weight:500">${v}</span></div>`:'';
+  let html='';
+  html+=sec('Overall Pain',`<div style="font-family:'Lora',serif;font-size:2rem;color:var(--rust)">${e.overallPain}<span style="font-size:0.9rem;color:var(--ink3)">/10</span></div>`);
+  html+=sec('Moods',e.moods?.length?e.moods.map(m=>`<span class="pill p-sage" style="margin-right:3px;margin-bottom:3px;display:inline-block">${m}</span>`).join(''):'');
+  if(e.tod) html+=sec('Time of Day',TOD_ROWS.map(r=>`<div style="margin-bottom:3px;font-size:0.82rem"><strong style="color:var(--ink3);font-size:0.7rem;text-transform:uppercase">${r}:</strong> ${TOD_COLS.map(c=>`${c} <strong>${e.tod[r]?.[c]||0}</strong>`).join(' · ')}</div>`).join(''));
+  if(e.vitals?.length) html+=sec('Vitals',e.vitals.map(v=>kv(v.time||'—',`BP ${v.sys}/${v.dia} · Pulse ${v.pulse} · O₂ ${v.o2}% · Temp ${v.temp}°F`)).join(''));
+  html+=sec('Sleep',kv('Hours',e.sleep?.hours)+kv('Quality',e.sleep?.quality?e.sleep.quality+'/10':''));
+  html+=sec('Water',e.water?`${e.water}/8 glasses`:'');
+  if(e.painLocations?.length) html+=sec('Pain Locations',e.painLocations.map(p=>kv(p.location+' — '+p.symptom,'Sev '+p.severity+'/10'+(p.treatment?' · '+p.treatment:''))).join(''));
+  if(e.medications?.length) html+=sec('Meds Taken',e.medsTaken?.join(', ')||'');
+  html+=sec('Notes',e.notes?`<div style="background:var(--bg);border-radius:8px;padding:0.6rem;font-size:0.83rem;line-height:1.6;color:var(--ink2)">${e.notes}</div>`:'');
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetailModal(e){if(e.target===document.getElementById('detailModal'))document.getElementById('detailModal').classList.remove('open');}
+
+// ═══════════════════════════════════════════
+//  TRENDS
+// ═══════════════════════════════════════════
+function renderTrends(){
+  const data=[...entries].slice(0,14).reverse();
+  drawChart('chartPain',data,e=>+e.overallPain,10,'#B85C38');
+  drawChart('chartFatigue',data,e=>+(e.tod?.Morning?.Fatigue||0),10,'#4A7FA5');
+  drawChart('chartSleep',data,e=>+(e.sleep?.hours||0),12,'#6B9E7A');
+  drawChart('chartWater',data,e=>+(e.water||0),8,'#B8952A');
+}
+
+function drawChart(id,data,fn,maxY,color){
+  const canvas=document.getElementById(id); if(!canvas) return;
+  const W=canvas.offsetWidth||700; const H=110;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,W,H);
+  if(data.length<2){ctx.fillStyle='#8C847C';ctx.font='13px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText('Save 2+ entries to see trends',W/2,H/2);return;}
+  const pad={l:30,r:10,t:10,b:22}; const cw=W-pad.l-pad.r; const ch=H-pad.t-pad.b;
+  const vals=data.map(fn); const labels=data.map(e=>{const d=new Date(e.date+'T12:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});});
+  ctx.strokeStyle='#E8E2D8';ctx.lineWidth=1;
+  [0,maxY/2,maxY].forEach(v=>{const y=pad.t+ch-(v/maxY)*ch;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillStyle='#B0A89E';ctx.font='9px Outfit,sans-serif';ctx.textAlign='right';ctx.fillText(v,pad.l-3,y+3);});
+  const gr=ctx.createLinearGradient(0,pad.t,0,pad.t+ch);gr.addColorStop(0,color+'33');gr.addColorStop(1,color+'00');
+  ctx.beginPath();vals.forEach((v,i)=>{const x=pad.l+(i/(vals.length-1))*cw;const y=pad.t+ch-(v/maxY)*ch;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.lineTo(pad.l+cw,pad.t+ch);ctx.lineTo(pad.l,pad.t+ch);ctx.closePath();ctx.fillStyle=gr;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+  vals.forEach((v,i)=>{const x=pad.l+(i/(vals.length-1))*cw;const y=pad.t+ch-(v/maxY)*ch;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  vals.forEach((v,i)=>{const x=pad.l+(i/(vals.length-1))*cw;const y=pad.t+ch-(v/maxY)*ch;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke();});
+  ctx.fillStyle='#A8A29E';ctx.font='9px Outfit,sans-serif';ctx.textAlign='center';
+  [0,Math.floor((vals.length-1)/2),vals.length-1].forEach(i=>{ctx.fillText(labels[i],pad.l+(i/(vals.length-1))*cw,H-4);});
+}
+
+// ═══════════════════════════════════════════
+//  GOOGLE SHEETS SYNC
+// ═══════════════════════════════════════════
+async function syncToSheets(){
+  let url=localStorage.getItem('hj3_script_url');
+  if(!url){
+    const entered=prompt('Paste your Google Apps Script URL:\n(See SETUP.md for instructions)');
+    if(!entered) return;
+    url=entered.trim(); localStorage.setItem('hj3_script_url',url);
+  }
+  const btn=document.getElementById('syncBtn'); btn.textContent='⏳ Syncing…'; btn.classList.add('syncing');
+  const today=new Date().toISOString().split('T')[0];
+  const entry=entries.find(e=>e.date===today)||collectEntry();
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
+    btn.textContent='✓ Synced'; btn.classList.remove('syncing');
+    setTimeout(()=>{btn.textContent='☁ Sync';},2800);
+  }catch(err){
+    btn.textContent='✗ Error'; btn.classList.remove('syncing');
+    setTimeout(()=>{btn.textContent='☁ Sync';},2500);
+    alert('Sync failed. Check your Apps Script URL.');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  CSV EXPORT
+// ═══════════════════════════════════════════
+function exportCSV(){
+  if(!entries.length){alert('No entries to export yet.');return;}
+  const headers=['date','overallPain','water','sleepHours','sleepQuality','energy','activityLevel','weather','moods','moodCustom','feel','notes','tomorrowBetter',
+    'morning_pain','morning_fatigue','morning_anxiety','morning_mood',
+    'midday_pain','midday_fatigue','midday_anxiety','midday_mood',
+    'evening_pain','evening_fatigue','evening_anxiety','evening_mood',
+    'bp_sys_1','bp_dia_1','pulse_1','o2_1','temp_1',
+    'meal_breakfast','meal_lunch','meal_dinner','meal_snacks',
+    'pain_locations','medications_taken','med_notes'];
+  const esc=v=>`"${String(v||'').replace(/"/g,'""')}"`;
+  const rows=entries.map(e=>[
+    e.date,e.overallPain,e.water||0,e.sleep?.hours||'',e.sleep?.quality||'',
+    e.energy||'',e.activityLevel||'',e.weather||'',
+    esc((e.moods||[]).join('; ')),esc(e.moodCustom||''),e.feel||'',
+    esc(e.notes||''),esc(e.tomorrowBetter||''),
+    e.tod?.Morning?.Pain||'',e.tod?.Morning?.Fatigue||'',e.tod?.Morning?.Anxiety||'',e.tod?.Morning?.Mood||'',
+    e.tod?.Midday?.Pain||'',e.tod?.Midday?.Fatigue||'',e.tod?.Midday?.Anxiety||'',e.tod?.Midday?.Mood||'',
+    e.tod?.Evening?.Pain||'',e.tod?.Evening?.Fatigue||'',e.tod?.Evening?.Anxiety||'',e.tod?.Evening?.Mood||'',
+    e.vitals?.[0]?.sys||'',e.vitals?.[0]?.dia||'',e.vitals?.[0]?.pulse||'',e.vitals?.[0]?.o2||'',e.vitals?.[0]?.temp||'',
+    esc(e.meals?.breakfast||''),esc(e.meals?.lunch||''),esc(e.meals?.dinner||''),esc(e.meals?.snacks||''),
+    esc((e.painLocations||[]).map(p=>`${p.location}: ${p.severity}/10`).join('; ')),
+    esc((e.medsTaken||[]).join('; ')),esc(e.medNotes||''),
+  ]);
+  const csv=[headers,...rows].map(r=>Array.isArray(r)?r.join(','):r).join('\n');
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`health-journal-${new Date().toISOString().split('T')[0]}.csv`; a.click();
+}
+</script>
+</body>
+</html>
